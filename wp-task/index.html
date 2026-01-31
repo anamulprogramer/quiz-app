@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            width: 100%;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.3);
+            height: 8px;
+            border-radius: 10px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: white;
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .quiz-container {
+            display: none;
+        }
+
+        .quiz-container.active {
+            display: block;
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .question {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .option.correct {
+            background: #48bb78;
+            color: white;
+            border-color: #48bb78;
+        }
+
+        .option.incorrect {
+            background: #f56565;
+            color: white;
+            border-color: #f56565;
+        }
+
+        .option:disabled {
+            cursor: not-allowed;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+            justify-content: space-between;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-primary:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+            padding: 12px 20px;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+
+        .start-screen {
+            text-align: center;
+            display: block;
+        }
+
+        .start-screen.hidden {
+            display: none;
+        }
+
+        .start-screen h2 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .start-screen p {
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .quiz-info {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .quiz-info-item {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+        }
+
+        .info-stat {
+            text-align: center;
+        }
+
+        .info-stat .number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .info-stat .label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .results-screen {
+            display: none;
+            text-align: center;
+        }
+
+        .results-screen.active {
+            display: block;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            color: white;
+            font-size: 48px;
+            font-weight: bold;
+        }
+
+        .results-screen h2 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .results-screen p {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .results-details {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .results-details-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .results-details-item:last-child {
+            border-bottom: none;
+        }
+
+        .results-details-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .results-details-value {
+            color: #333;
+            font-weight: bold;
+        }
+
+        .performance-message {
+            font-size: 18px;
+            color: #48bb78;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .performance-message.poor {
+            color: #f56565;
+        }
+
+        .performance-message.average {
+            color: #ed8936;
+        }
+
+        .performance-message.good {
+            color: #48bb78;
+        }
+
+        .performance-message.excellent {
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Quiz App</h1>
+            <p>Test your knowledge</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- Start Screen -->
+            <div class="start-screen" id="startScreen">
+                <h2>Welcome to the Quiz!</h2>
+                <p>Challenge yourself with interesting questions</p>
+                
+                <div class="quiz-info">
+                    <div class="quiz-info-item">
+                        <div class="info-stat">
+                            <div class="number" id="totalQuestions">10</div>
+                            <div class="label">Total Questions</div>
+                        </div>
+                        <div class="info-stat">
+                            <div class="number">4</div>
+                            <div class="label">Options</div>
+                        </div>
+                        <div class="info-stat">
+                            <div class="number">10</div>
+                            <div class="label">Points</div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-primary" onclick="startQuiz()" style="width: 100%;">Start Quiz</button>
+            </div>
+
+            <!-- Quiz Screen -->
+            <div class="quiz-container" id="quizContainer">
+                <div class="question-number" id="questionNumber"></div>
+                <div class="question" id="question"></div>
+                <div class="options" id="options"></div>
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="previousQuestion()" id="prevBtn" style="display: none;">← Previous</button>
+                    <button class="btn-primary" onclick="nextQuestion()" id="nextBtn" disabled>Next →</button>
+                </div>
+            </div>
+
+            <!-- Results Screen -->
+            <div class="results-screen" id="resultsScreen">
+                <div class="score-circle" id="scoreCircle">0/10</div>
+                <h2>Quiz Completed!</h2>
+                <p id="performanceMessage" class="performance-message"></p>
+                
+                <div class="results-details">
+                    <div class="results-details-item">
+                        <span class="results-details-label">Total Questions:</span>
+                        <span class="results-details-value" id="totalQuestionsResult">10</span>
+                    </div>
+                    <div class="results-details-item">
+                        <span class="results-details-label">Correct Answers:</span>
+                        <span class="results-details-value" id="correctAnswersResult">0</span>
+                    </div>
+                    <div class="results-details-item">
+                        <span class="results-details-label">Wrong Answers:</span>
+                        <span class="results-details-value" id="wrongAnswersResult">0</span>
+                    </div>
+                    <div class="results-details-item">
+                        <span class="results-details-label">Accuracy:</span>
+                        <span class="results-details-value" id="accuracyResult">0%</span>
+                    </div>
+                    <div class="results-details-item">
+                        <span class="results-details-label">Total Score:</span>
+                        <span class="results-details-value" id="totalScoreResult">0</span>
+                    </div>
+                </div>
+
+                <button class="btn-primary" onclick="restartQuiz()" style="width: 100%;">Retake Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="quiz.js"></script>
+</body>
+</html>
